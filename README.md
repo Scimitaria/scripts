@@ -75,3 +75,6 @@ Sed is much faster, but vim allows parameterization.
 
 ### sizeof  
 Combines the output of `ls -lh` and `du -sh *` for detailed size data
+
+### gen-pw
+A Lua script that takes in a key string (defaulting to an XKCD reference) and jumbles it up for password strength
