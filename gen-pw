@@ -5,6 +5,10 @@ math.randomseed(os.time())
 local key = select("#", ...) > 0 and arg[1] or "correct-horse-battery-staple"
 local password = ""
 
+local function condcat(cond,c)
+    if cond then password = password .. c end
+end
+
 local function coinFlip(a,b)
     return math.random(2) == 1 and a or b
 end
@@ -26,38 +30,38 @@ for char in key:gmatch('.') do
     local c = char:lower()
 
     -- Letters
-    if c == 'a' then password = password .. coinFlip('@',randCase(c)) end
-    if c == 'b' then password = password .. coinFlip('6',randCase(c)) end
-    if c == 'e' then password = password .. coinFlip('3',randCase(c)) end
-    if contains("gq",c) then password = password .. coinFlip('9',randCase(c)) end
-    if c == 'h' then password = password .. coinFlip('#',randCase(c)) end
+    condcat(c=='a',coinFlip('@',randCase(c)))
+    condcat(c=='b',coinFlip('6',randCase(c)))
+    condcat(c=='e',coinFlip('3',randCase(c)))
+    condcat(contains("gq",c),coinFlip('9',randCase(c)))
+    condcat(c=='h',coinFlip('#',randCase(c)))
     if contains("il", c) then
         local r = math.random(4)
         if r == 1 then password = password .. '1'
         elseif r == 2 then password = password .. '|'
-        elseif r == 2 then password = password .. '!'
+        elseif r == 3 then password = password .. '!'
         else password = password .. randCase(c) end
     end
-    if c == 'n' then password = password .. coinFlip('^',randCase(c)) end
-    if c == 'o' then password = password .. coinFlip('0',randCase(c)) end
-    if c == 'p' then password = password .. coinFlip(randCase('q'),randCase(c)) end
+    condcat(c=='n',coinFlip('^',randCase(c)))
+    condcat(c=='o',coinFlip('0',randCase(c)))
+    condcat(c=='p',coinFlip(randCase('q'),randCase(c)))
     if c == 's' then
         local r = math.random(3)
         if r == 1 then password = password .. '$'
         elseif r == 2 then password = password .. '5'
         else password = password .. randCase(c) end
     end
-    if c == 't' then password = password .. coinFlip('+',randCase(c)) end
-    if c == 'u' then password = password .. coinFlip(randCase('v'),randCase(c)) end
-    if c == 'v' then password = password .. coinFlip(randCase('u'),randCase(c)) end
+    condcat(c=='t',coinFlip('+',randCase(c)))
+    condcat(c=='u',coinFlip(randCase('v'),randCase(c)))
+    condcat(c=='v',coinFlip(randCase('u'),randCase(c)))
     if c == 'w' then
         local r = math.random(3)
         if r == 1 then password = password .. "vv"
         elseif r == 2 then password = password .. "uu"
         else password = password .. randCase(c) end
     end
-    if c == 'x' then password = password .. coinFlip('*',randCase(c)) end
-    if c == 'z' then password = password .. coinFlip('2',randCase(c)) end
+    condcat(c=='x',coinFlip('*',randCase(c)))
+    condcat(c=='z',coinFlip('2',randCase(c)))
 
     -- Numbers
     if contains("1|!", c) then
@@ -66,21 +70,21 @@ for char in key:gmatch('.') do
         elseif r == 2 then password = password .. randCase('l')
         else password = password .. c end
     end
-    if c == '2' then password = password .. coinFlip(randCase('z'),c) end
-    if c == '3' then password = password .. coinFlip(randCase('e'),c) end
-    if c == '4' then password = password .. coinFlip('9',c) end
-    if contains("$5",c) then password = password .. coinFlip(randCase('s'),c) end
-    if c == '6' then password = password .. coinFlip(randCase('b'),c) end
-    if c == '9' then password = password .. coinFlip(randCase('q'),c) end
-    if c == '0' then password = password .. coinFlip(randCase('o'),c) end
+    condcat(c=='2',coinFlip(randCase('z'),c))
+    condcat(c=='3',coinFlip(randCase('e'),c))
+    condcat(c=='4',coinFlip(randCase('9'),c))
+    condcat(contains("$5",c),coinFlip(randCase('s'),c))
+    condcat(c=='6',coinFlip(randCase('b'),c))
+    condcat(c=='9',coinFlip(randCase('q'),c))
+    condcat(c=='0',coinFlip(randCase('o'),c))
 
     -- Special characters
-    if c == '@' then password = password .. coinFlip(randCase('a'),c) end
-    if c == '#' then password = password .. coinFlip(randCase('h'),c) end
-    if contains("%\\",c) then password = password .. coinFlip('/',c) end
-    if c == '^' then password = password .. coinFlip(randCase('n'),c) end
-    if c == '*' then password = password .. coinFlip(randCase('x'),c) end
-    if c == '+' then password = password .. coinFlip(randCase('t'),c) end
+    condcat(c=='@',coinFlip(randCase('a'),c))
+    condcat(c=='#',coinFlip(randCase('h'),c))
+    condcat(contains("%\\",c),coinFlip('/',c))
+    condcat(c=='^',coinFlip(randCase('n'),c))
+    condcat(c=='*',coinFlip(randCase('x'),c))
+    condcat(c=='+',coinFlip(randCase('t'),c))
     if contains("({[", c) then
         local r = math.random(3)
         if r == 1 then password = password .. '('
@@ -107,7 +111,7 @@ for char in key:gmatch('.') do
         elseif r == 4 then password = password .. '.'
         else password = password .. c end
     end
-    if contains(":;",c) then password = password .. coinFlip(':',';') end
+    condcat(contains(":;",c),coinFlip(':',';'))
     if contains("_- ~",c) then
         local r = math.random(3)
         if r == 1 then password = password .. '_'
@@ -117,8 +121,8 @@ for char in key:gmatch('.') do
     end
 
     -- Default
-    local used = "abeghilnopqstuvwxz12345690!@#$%*+({[]})|\\/\"\'`,.:;_-~"
-    if not contains(used, c) then password = password .. char end
+    local used = "abeghilnopqstuvwxz12345690!@#$%*+({[]})|\\/\"\'`,.:;_-~ "
+    condcat(not contains(used, c),char)
 end
 
 print(password)
