@@ -1,0 +1,15 @@
+#!/bin/zsh
+set -euo pipefail
+
+owner=$1
+
+languages='{}'
+repos=("${(@f)$(curl -s "https://api.github.com/users/$owner/repos?per_page=100" | jq -r '.[].name')}")
+
+for repo in "${repos[@]}"; do
+    languages=$(curl -s \
+      "https://api.github.com/repos/$owner/$repo/languages" |
+      jq --argjson accumulated "$languages" 'reduce to_entries[] as $entry ($accumulated; .[$entry.key] = ((.[$entry.key] // 0) + $entry.value))')
+done
+
+echo "$languages" | jq -r 'to_entries | sort_by(.value, .key) | reverse[] | "\(.key): \(.value)"'

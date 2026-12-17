@@ -78,3 +78,6 @@ Combines the output of `ls -lh` and `du -sh *` for detailed size data
 
 ### gen-pw
 A Lua script that takes in a key string (defaulting to an XKCD reference) and jumbles it up for password strength
+
+### dist
+Takes in a GitHub username and outputs the aggregated Linguist distribution across all of their repos
